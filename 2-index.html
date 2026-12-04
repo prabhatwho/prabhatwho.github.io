@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prabhat Tiwari</title>
+<style>
+html,body{margin:0;height:100%;background:#e6e6ea;overflow:hidden;font-family:ui-monospace,Menlo,monospace}
+#stage{position:fixed;inset:0;overflow:hidden;background:#e6e6ea}
+#photo{position:absolute;inset:-2%;background:url(hero.jpg) 42% 55%/cover no-repeat;animation:kb 28s ease-in-out infinite alternate;will-change:transform}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07) translate3d(-.8%,-.5%,0)}}
+#beat{position:absolute;left:19%;top:60%;width:24vmin;height:24vmin;margin:-12vmin 0 0 -12vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,220,160,.38),rgba(255,220,160,0) 65%);mix-blend-mode:screen;animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{0%,100%{opacity:.05;transform:scale(.9)}15%{opacity:.4;transform:scale(1.08)}40%{opacity:.1}}
+#sweep{position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.16) 50%,transparent 58%);transform:translateX(-120%);animation:sw 10s ease-in-out infinite}
+@keyframes sw{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+#hint{position:fixed;bottom:18px;left:0;right:0;text-align:center;color:#222;font-size:12px;letter-spacing:.22em;text-transform:uppercase;animation:pulse 1.8s ease-in-out infinite;transition:opacity .6s;pointer-events:none}
+#hint.gone{opacity:0}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:30s!important}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="photo" role="img" aria-label="Boots resting on a vintage boombox"></div><div id="beat"></div><div id="sweep"></div></div>
+<div id="hint">tap for sound</div>
+<audio id="bgm" src="bgm.mp3" loop preload="auto" playsinline></audio>
+<script>
+/* Local looping background audio: autoplay with sound on load, else unlock on first gesture; auto-resume if paused */
+(function(){
+var a=document.getElementById('bgm'),unlocked=false;window.__audioState='init';
+a.loop=true;a.volume=1;a.muted=false;
+function state(){try{window.__audioState=a.paused?(a.currentTime>0?'paused':'idle'):'playing'}catch(e){}}
+function hideHint(){var h=document.getElementById('hint');if(h)h.classList.add('gone')}
+function play(){var p;try{p=a.play()}catch(e){state();return}
+ if(p&&p.then){p.then(function(){unlocked=true;state();hideHint()},function(){state()})}else{state()}}
+/* attempt autoplay with sound immediately */
+play();
+['pointerdown','touchstart','touchend','keydown','click','wheel','scroll'].forEach(function(e){window.addEventListener(e,function(){if(a.paused)play()},true)});
+/* auto-resume if anything pauses it */
+a.addEventListener('pause',function(){state();if(!document.hidden)setTimeout(function(){if(a.paused)play()},50)});
+a.addEventListener('ended',function(){try{a.currentTime=0}catch(e){}play()});
+a.addEventListener('playing',function(){state();hideHint()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&a.paused)play()});
+window.addEventListener('focus',function(){if(a.paused)play()});
+})();
+</script>
+</body>
+</html>
